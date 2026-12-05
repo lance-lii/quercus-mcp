@@ -98,10 +98,11 @@ Set `QUERCUS_BASE_URL` to your school's Canvas API, for example `https://yoursch
 
 ```bash
 npm run build   # compile TypeScript to dist/
+npm test        # build, then run the server against a local fake Canvas API
 npm start       # run the server over stdio
 ```
 
-Source is in `src/`: `canvas.ts` handles the API client and pagination, and `index.ts` defines the tools.
+Source is in `src/`: `canvas.ts` handles the API client and pagination, and `index.ts` defines the tools. `test/` has the tests.
 
 ## Disclaimer
 

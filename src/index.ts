@@ -1,7 +1,10 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { canvasGet, canvasGetOne } from "./canvas.js";
+import { canvasGet, canvasGetOne, pathId } from "./canvas.js";
+
+/** A course or file ID as Canvas writes it: digits, or a prefixed SIS ID such as sis_course_id:ABC123. It ends up in the URL path, so no slash, dot-dot or query characters. */
+const canvasId = z.string().regex(/^[\w:~-][\w:.~-]*$/, "Expected a Canvas ID such as 12345");
 
 const server = new McpServer({
   name: "quercus",
@@ -31,12 +34,12 @@ server.registerTool(
     title: "List assignments for a course",
     description: "List assignments for a given Quercus course, optionally filtered by bucket.",
     inputSchema: {
-      course_id: z.string(),
+      course_id: canvasId,
       bucket: z.enum(["past", "overdue", "undated", "ungraded", "unsubmitted", "upcoming", "future"]).optional(),
     },
   },
   async ({ course_id, bucket }) => {
-    const assignments = await canvasGet(`/courses/${course_id}/assignments`, {
+    const assignments = await canvasGet(`/courses/${pathId(course_id)}/assignments`, {
       params: { bucket, per_page: 100 },
     });
     return { content: [{ type: "text", text: JSON.stringify(assignments, null, 2) }] };
@@ -49,11 +52,11 @@ server.registerTool(
     title: "Get grades for a course",
     description: "Get the current user's grades/enrollment info for a specific course.",
     inputSchema: {
-      course_id: z.string(),
+      course_id: canvasId,
     },
   },
   async ({ course_id }) => {
-    const enrollments = await canvasGet(`/courses/${course_id}/enrollments`, {
+    const enrollments = await canvasGet(`/courses/${pathId(course_id)}/enrollments`, {
       params: { "user_id": "self" },
     });
     return { content: [{ type: "text", text: JSON.stringify(enrollments, null, 2) }] };
@@ -81,7 +84,7 @@ server.registerTool(
     title: "List announcements",
     description: "List announcements for one or more courses (context_codes like 'course_12345').",
     inputSchema: {
-      course_ids: z.array(z.string()).min(1),
+      course_ids: z.array(canvasId).min(1),
     },
   },
   async ({ course_ids }) => {
@@ -125,7 +128,7 @@ server.registerTool(
     title: "List calendar events",
     description: "List calendar events/assignments in a date range across given course context codes.",
     inputSchema: {
-      course_ids: z.array(z.string()).min(1),
+      course_ids: z.array(canvasId).min(1),
       start_date: z.string().describe("ISO date, e.g. 2026-09-01"),
       end_date: z.string().describe("ISO date, e.g. 2026-09-30"),
       type: z.enum(["event", "assignment"]).optional(),
@@ -146,11 +149,11 @@ server.registerTool(
     title: "List course files",
     description: "List files available in a Quercus course.",
     inputSchema: {
-      course_id: z.string(),
+      course_id: canvasId,
     },
   },
   async ({ course_id }) => {
-    const files = await canvasGet(`/courses/${course_id}/files`, { params: { per_page: 100 } });
+    const files = await canvasGet(`/courses/${pathId(course_id)}/files`, { params: { per_page: 100 } });
     return { content: [{ type: "text", text: JSON.stringify(files, null, 2) }] };
   }
 );
@@ -161,11 +164,11 @@ server.registerTool(
     title: "Get a file's download URL",
     description: "Resolve a Quercus file ID to its metadata and authenticated download URL.",
     inputSchema: {
-      file_id: z.string(),
+      file_id: canvasId,
     },
   },
   async ({ file_id }) => {
-    const file = await canvasGetOne(`/files/${file_id}`);
+    const file = await canvasGetOne(`/files/${pathId(file_id)}`);
     return { content: [{ type: "text", text: JSON.stringify(file, null, 2) }] };
   }
 );
@@ -176,11 +179,11 @@ server.registerTool(
     title: "List course modules",
     description: "List the modules (and items) for a Quercus course.",
     inputSchema: {
-      course_id: z.string(),
+      course_id: canvasId,
     },
   },
   async ({ course_id }) => {
-    const modules = await canvasGet(`/courses/${course_id}/modules`, {
+    const modules = await canvasGet(`/courses/${pathId(course_id)}/modules`, {
       params: { include: ["items"], per_page: 100 },
     });
     return { content: [{ type: "text", text: JSON.stringify(modules, null, 2) }] };
