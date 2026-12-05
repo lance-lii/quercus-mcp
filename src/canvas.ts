@@ -9,6 +9,14 @@ if (!TOKEN) {
   );
 }
 
+/** Requests that take longer than this fail instead of hanging the tool call. */
+const REQUEST_TIMEOUT_MS = 30_000;
+
+/** Makes an ID safe to put in a URL path segment. */
+export function pathId(id: string): string {
+  return encodeURIComponent(id);
+}
+
 export interface CanvasRequestOptions {
   params?: Record<string, string | number | string[] | undefined>;
   maxPages?: number;
@@ -55,6 +63,7 @@ export async function canvasGet<T = unknown>(path: string, options: CanvasReques
   while (url && page < maxPages) {
     const res = await fetch(url, {
       headers: { Authorization: `Bearer ${TOKEN}` },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     if (!res.ok) {
       const body = await res.text().catch(() => "");
@@ -75,6 +84,7 @@ export async function canvasGetOne<T = unknown>(path: string, options: CanvasReq
   const url = `${BASE_URL}${path}${buildQuery(options.params)}`;
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${TOKEN}` },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   if (!res.ok) {
     const body = await res.text().catch(() => "");

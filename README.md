@@ -90,7 +90,7 @@ Set `QUERCUS_BASE_URL` to your school's Canvas API, for example `https://yoursch
 
 ## Security notes
 
-- Keep your token out of git. `.env` is already in `.gitignore`. Copy `.env.example` to `.env` if you'd rather keep your token in a file.
+- Keep your token out of git. `.env` is already in `.gitignore`. The server reads `QUERCUS_API_TOKEN` and `QUERCUS_BASE_URL` from its environment and does not load a `.env` file itself. `.env.example` lists the two variables: copy it to `.env` and start the server with `node --env-file=.env dist/index.js` (Node 20.6 or newer), or export them in your shell.
 - If a token leaks, delete it under **Approved Integrations** in Quercus and create a new one.
 - Check your school's policies on third-party tools before using this.
 
@@ -98,10 +98,11 @@ Set `QUERCUS_BASE_URL` to your school's Canvas API, for example `https://yoursch
 
 ```bash
 npm run build   # compile TypeScript to dist/
+npm test        # build, then run the server against a local fake Canvas API
 npm start       # run the server over stdio
 ```
 
-Source is in `src/`: `canvas.ts` handles the API client and pagination, and `index.ts` defines the tools.
+Source is in `src/`: `canvas.ts` handles the API client and pagination, and `index.ts` defines the tools. `test/` has the tests.
 
 ## Disclaimer
 
