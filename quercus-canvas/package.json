@@ -1,0 +1,21 @@
+{
+  "name": "quercus-mcp",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.3",
+    "turndown": "^7.2.4",
+    "unpdf": "^1.8.1",
+    "zod": "^3.25.76"
+  },
+  "type": "module"
+}
